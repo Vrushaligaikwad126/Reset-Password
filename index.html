@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reset Password</title>
+</head>
+
+<body style="margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; background-color: #f9f9f9;">
+
+    <div style="display: flex; justify-content: center; align-items: center; height: 100vh; flex-direction: column;">
+        <h2 style="font-size: 20px; font-weight: bold; letter-spacing: 1px; color: #000; margin-bottom: 30px;">
+            RESET YOUR PASSWORD
+        </h2>
+
+        <div
+            style="background-color: #fff; padding: 40px 30px; border-radius: 6px; box-shadow: 0px 4px 12px rgba(0,0,0,0.05); width: 300px;">
+            <form id="resetForm" onsubmit="submitPassword(event)">
+
+                <!-- Email Field -->
+                <div style="margin-bottom: 16px;">
+                    <label for="email"
+                        style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Email</label>
+                    <input type="email" id="email" name="email" required placeholder="Enter your email"
+                        style="width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px;" />
+                </div>
+
+                <!-- New Password -->
+                <div style="margin-bottom: 16px;">
+                    <label for="newPassword"
+                        style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Enter New
+                        Password</label>
+                    <input type="password" id="newPassword" name="newPassword" required placeholder="********"
+                        style="width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px;" />
+                </div>
+
+                <!-- Confirm Password -->
+                <div style="margin-bottom: 20px;">
+                    <label for="confirmPassword"
+                        style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px;">Confirm
+                        Password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="********"
+                        style="width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px;" />
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit"
+                    style="width: 100%; background-color: #000; color: #fff; border: none; padding: 10px 0; border-radius: 9999px; font-weight: 500; cursor: pointer;">
+                    Set Password
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        async function submitPassword(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (newPassword !== confirmPassword) {
+                alert("Passwords do not match.");
+                return;
+            }
+
+            const token = new URLSearchParams(window.location.search).get('token');
+
+            try {
+                const response = await fetch('https://io-ai-be-node.onrender.com/user/ResetPasswordLink', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        token: token,
+                        password: newPassword
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert('Password reset successful!');
+                    window.location.href = '/login'; // redirect
+                } else {
+                    alert(data.message || 'Password reset failed. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Something went wrong. Please try again.');
+            }
+        }
+    </script>
+
+</body>
+
+</html>
